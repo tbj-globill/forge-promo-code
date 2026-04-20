@@ -1,0 +1,46 @@
+modules:
+  jira:customField:
+    - key: promo-code-validator
+      name: Promo Code Validator
+      description: Custom field for validating a promo code.
+      type: string
+      unlicensedAccess:
+        - customer
+      view:
+        render: native
+        resource: main
+        experience:
+          - issue-view
+          - portal-view
+      edit:
+        resource: edit
+        render: native
+        isInline: true
+        experience:
+          - issue-create
+          - issue-transition
+          - issue-view
+          - portal-request
+        validation:
+          expression: value == null || value.trim().length == 0 || value.includes("VALID:")
+          # expression: value == null
+          # expression: value == null || value.trim().length == 0 || !!value.match(configuration?.regex || "^[A-Za-z0-9]+$")
+          # expression: value == null || !!value.match(configuration?.regex || "^[A-Za-z]+$")
+          errorMessage: Promo code is either invalid or is still being validated. 
+      contextConfig:
+        resource: config
+        layout: basic
+        render: native
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: edit
+    path: src/frontend/edit.jsx
+  - key: config
+    path: src/frontend/context-config.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/141232d7-fc6d-45fb-b8cf-9bcae7c74980
